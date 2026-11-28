@@ -105,6 +105,20 @@ test('IR file import awaits file text and dispatches one ir-data Enum', async ()
   assert.equal(clt.count(field(next, t.bookmarks)), 0);
 });
 
+test('unsupported or invalid IR is rejected before replacing the current program', async () => {
+  const inputState = map(t.cursor, list(t['file-entry']), t.data, map(t.selected, '', t.query, ''));
+  const handler = eventHandler(comp_file_entry(inputState, files), t.change);
+  for (const input of ['{} (:sources $ {})', '{} (:files |not-a-map)']) {
+    const target = { value: 'bad.cirru', files: { item: () => ({ text: async () => input }) } };
+    const event = { target, currentTarget: target, type: 'change', defaultPrevented: false, eventPhase: 2, preventDefault() {}, stopPropagation() {} };
+    let captured;
+    await handler(event__GT_edn(event), value => { captured = value; });
+    assert.equal(clt._$n_enum_$o_nth(captured, 0), clt.newTag('import-failed'));
+    assert.match(clt._$n_enum_$o_nth(captured, 1), /expected a full IR with a files map/);
+    assert.equal(target.value, '');
+  }
+});
+
 test('bookmark removal clamps pointer and keeps preview unchanged', () => {
   const bookmark = clt._PCT__$o__$o_(Bookmark, clt.init_tags(['bookmark']).bookmark, 'app.alpha', 'main!');
   let next = updater(store, op(t['new-bookmark'], bookmark), 'bookmark', 1);

@@ -310,7 +310,15 @@
                                 text $ decode-map-as
                                   js-await $ file-host .text
                                   , 'String
-                              d! $ app.types/Op :ir-data $ decode-map-as (parse-cirru-edn text) (Map Tag Dynamic)
+                              let
+                                  ir $ decode-map-as (parse-cirru-edn text) (Map Tag Dynamic)
+                                match (get ir :files)
+                                  (:some files)
+                                    if (map? files)
+                                      d! $ app.types/Op :ir-data ir
+                                      raise "|Unsupported IR: expected a full IR with a files map"
+                                  (:none)
+                                    raise "|Unsupported IR: expected a full IR with a files map"
                           fn (message)
                             d! $ app.types/Op :import-failed message
                     div ({}) (<> "|Pick IR file")
