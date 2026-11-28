@@ -7,7 +7,7 @@ Demo: http://repo.calcit-lang.org/calcit-ir-viewer/ 。
 
 本项目使用 Calcit 与 `@calcit/procs` 0.48.0，模块图使用正式版本 Reel 0.11.11、UI 0.16.7、Respo 0.20.1。升级后重新安装依赖、生成 JS 并刷新页面，基础样式可能随补丁变化。
 
-0.48.0 验收：386 个定义完整 strict、原 1 项 native 测试和 11 项 Node 回归通过。隔离浏览器使用 0.48.0 生成的完整 IR，验证命名空间、定义、书签及刷新后 IndexedDB 恢复；`--sources-only` 输出使用另一种结构，不作为本工具的完整 IR 输入。
+0.48.0 验收：386 个定义完整 strict、原 1 项 native 测试和 12 项 Node 回归通过。隔离浏览器使用 0.48.0 生成的完整 IR，验证命名空间、定义、书签及刷新后 IndexedDB 恢复；`--sources-only` 输出使用另一种结构，不作为本工具的完整 IR 输入；导入时会提示并保留当前数据。
 
 组件状态游标只接受 Tag、字符串和数字。导入的 IR 与存档仍经原入口解码，IndexedDB 保存完整 IR。类型展示的可选字段使用显式 Option，并保留缺失字段的原占位文本。
 
