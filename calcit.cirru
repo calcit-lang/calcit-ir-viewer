@@ -25,7 +25,7 @@
               ; println |DETECTHING: x ret
               , ret
           :examples $ []
-          :schema $ quote $ Fn T (-> Bool) (:generics T)
+          :schema $ quote $ Fn T (-> Bool) (:generics T) (:open :reflect)
         'calcit-local? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn calcit-local? (x) (kind-tag? x :local)
           :examples $ []
@@ -146,7 +146,7 @@
                     {} $ :class-name css-code-default
                     <> $ to-lispy-string expr
           :examples $ []
-          :schema $ quote $ Fn Input Bool (-> respo.schema/Component) (:generics Input)
+          :schema $ quote $ Fn Input Bool (-> respo.schema/Component) (:generics Input) (:open :reflect)
         'comp-container $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-container (reel on-control)
             let
@@ -328,6 +328,7 @@
             -> respo.schema/Element
             :generics V
             :features :js-ffi
+            :open :decode
         'comp-fn $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-fn (f)
             div
@@ -374,13 +375,16 @@
                   (:some ns)
                     match (get expr :def)
                       (:some definition)
-                        if
-                          and (string? ns) (string? definition)
-                          Some $ a $ {} (:class-name css/link) (:inner-text |goto)
-                            :style $ {} $ :font-size 10
-                            :on-click $ fn (e d!)
-                              d! $ app.types/Op :new-bookmark $ app.types/Bookmark :bookmark ns definition
-                          , None
+                        match (try-decode-map-as ns String)
+                          (:ok ns-text)
+                            match (try-decode-map-as definition String)
+                              (:ok def-text)
+                                Some $ a $ {} (:class-name css/link) (:inner-text |goto)
+                                  :style $ {} $ :font-size 10
+                                  :on-click $ fn (e d!)
+                                    d! $ app.types/Op :new-bookmark $ app.types/Bookmark :bookmark ns-text def-text
+                              (:err _) None
+                          (:err _) None
                       (:none) None
                   (:none) None
               if
@@ -494,7 +498,7 @@
                     d! $ app.types/Op :close-preview
               div $ {}
           :examples $ []
-          :schema $ quote $ Fn Input (-> respo.schema/Component) (:generics Input)
+          :schema $ quote $ Fn Input (-> respo.schema/Component) (:generics Input) (:open :reflect)
         'comp-proc $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-proc (expr)
             div
@@ -721,9 +725,12 @@
           :schema $ quote String
         'format-type-display $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn format-type-display (t)
-            if (nil? t) |nil $ if (string? t) t $ trim (format-cirru-edn t)
+            if (nil? t) |nil $ match (try-decode-map-as t String)
+              (:ok text) text
+              (:err _)
+                trim $ format-cirru-edn t
           :examples $ []
-          :schema $ quote $ Fn T (-> String) (:generics T)
+          :schema $ quote $ Fn T (-> String) (:generics T) (:open :decode)
         'format-type-info $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn format-type-info (t indent)
             if (nil? t) |nil $ if
@@ -833,7 +840,7 @@
                           trim $ format-cirru-edn t
                 if (list? t) t $ trim $ format-cirru-edn t
           :examples $ []
-          :schema $ quote $ Fn Input String (-> Dynamic) (:generics Input)
+          :schema $ quote $ Fn Input String (-> Dynamic) (:generics Input) (:open :reflect)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-type-labels)
             :code $ quote $ do
               assert=
@@ -863,7 +870,7 @@
                 (:none) false
               , false
           :examples $ []
-          :schema $ quote $ Fn T String (-> Bool) (:generics T)
+          :schema $ quote $ Fn T String (-> Bool) (:generics T) (:open :reflect)
         'kind-tag? $ %{} 'CodeEntry
           :doc "|Validate a tag discriminator read from an open Calcit IR map."
           :code $ quote $ defn kind-tag? (x expected)
@@ -875,7 +882,7 @@
                 (:none) false
               , false
           :examples $ []
-          :schema $ quote $ Fn T Tag (-> Bool) (:generics T)
+          :schema $ quote $ Fn T Tag (-> Bool) (:generics T) (:open :reflect)
         'preview-kind $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn preview-kind (x)
             if (map? x)
@@ -895,6 +902,7 @@
           :schema $ quote $ Fn T
             -> $ Option Tag
             :generics T
+            :open :reflect
         'style-bookmark $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstyle style-bookmark
             {}
@@ -1032,7 +1040,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!) (schedule-storage!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
@@ -1335,6 +1343,7 @@
             -> $ Option StoreData
             :generics Input
             :features :io
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.types
     'app.updater $ %{} 'FileEntry
