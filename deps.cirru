@@ -1,6 +1,6 @@
 
-{} (:calcit-version |0.51.0)
+{} (:calcit-version |0.52.0)
   :version |0.0.6
-  :dependencies $ {} (|Respo/reel.calcit |0.11.13)
-    |Respo/respo-ui.calcit |0.16.8
-    |Respo/respo.calcit |0.20.2
+  :dependencies $ {} (|Respo/reel.calcit |0.11.14)
+    |Respo/respo-ui.calcit |0.16.9
+    |Respo/respo.calcit |0.20.3
