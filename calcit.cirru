@@ -226,6 +226,7 @@
         'comp-file-entry $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-file-entry (states files)
             let
+                states $ decode-map-as states $ Map Dynamic Dynamic
                 cursor $ decode-map-as
                   .unwrap-or (get states :cursor) ([])
                   List app.types/CursorKey
@@ -323,10 +324,10 @@
                             d! $ app.types/Op :import-failed message
                     div ({}) (<> "|Pick IR file")
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States
+          :schema $ quote $ Fn T
             Map String $ Map Tag V
             -> respo.schema/Element
-            :generics V
+            :generics T V
             :features :js-ffi
             :open :decode
         'comp-fn $ %{} 'CodeEntry (:doc |)

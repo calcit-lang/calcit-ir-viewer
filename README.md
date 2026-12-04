@@ -5,7 +5,7 @@ Demo: http://repo.calcit-lang.org/calcit-ir-viewer/ 。
 
 ### 使用者影响
 
-本项目使用 Calcit 与 `@calcit/procs` 0.53.0，模块图使用正式版本 Reel 0.11.16、UI 0.16.11、Respo 0.20.5。升级后重新安装依赖、生成 JS 并刷新页面，基础样式可能随补丁变化。
+本项目使用 Calcit 与 `@calcit/procs` 0.58.2，模块图使用正式版本 Reel 0.11.18、UI 0.16.12、Respo 0.20.7。升级后重新安装依赖、生成 JS 并刷新页面，基础样式可能随补丁变化。
 
 0.48.0 验收：386 个定义完整 strict、原 1 项 native 测试和 12 项 Node 回归通过。隔离浏览器使用 0.48.0 生成的完整 IR，验证命名空间、定义、书签及刷新后 IndexedDB 恢复；`--sources-only` 输出使用另一种结构，不作为本工具的完整 IR 输入；导入时会提示并保留当前数据。
 
