@@ -306,10 +306,10 @@
                                 , 'app.types/FileInputHost
                               files-host $ .unwrap $ js-nullish->option (target :files)
                               file-host $ .unwrap $ js-nullish->option (files-host .item 0)
-                            js-set target :value |
+                            calcit.js/js-set target :value |
                             let
                                 text $ decode-map-as
-                                  js-await $ file-host .text
+                                  calcit.js/js-await $ file-host .text
                                   , 'String
                               let
                                   ir $ decode-map-as (parse-cirru-edn text) (Map Tag Dynamic)
@@ -993,7 +993,7 @@
           :examples $ []
           :schema $ quote $ Fn types/Op (-> Unit) (:features :io :state)
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (load-console-formatter!)
+          :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             println "|Running mode:" $ if config/dev? |dev |release
             app.storage/load!
               .unwrap $ get config/site :storage-key
