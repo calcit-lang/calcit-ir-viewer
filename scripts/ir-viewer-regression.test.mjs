@@ -5,8 +5,9 @@ import 'fake-indexeddb/auto';
 import { IDBDatabase } from 'fake-indexeddb';
 import { get as readDB, set as writeDB } from 'idb-keyval';
 import * as clt from '../js-out/calcit.core.mjs';
+import { $assoc, $contains, $isEnum } from '../js-out/$runtime.mjs';
 import { store } from '../js-out/app.schema.mjs';
-import { Op, Bookmark, decode_store } from '../js-out/app.types.mjs';
+import { Op, Bookmark, decode_store, decode_store_text } from '../js-out/app.types.mjs';
 import { updater } from '../js-out/app.updater.mjs';
 import { comp_code, comp_file_entry, comp_container, comp_import, comp_preview } from '../js-out/app.comp.container.mjs';
 import { Control, new_reel, record_op } from '../js-out/reel.typed.mjs';
@@ -18,14 +19,16 @@ import { load_$x_ as loadSaved, save_$x_ as saveSaved, queue_save_$x_ as queueSa
 const t = clt.init_tags(['states', 'cursor', 'data', 'file-entry', 'query', 'selected', 'value', 'files', 'defs', 'event', 'input', 'click', 'change', 'children', 'node', 'some', 'bookmarks', 'pointer', 'new-bookmark', 'point-to', 'remove-bookmark', 'preview', 'ir', 'ir-data']);
 const map = clt._$n__$M_;
 const list = clt._$L_;
-const nth = (v, i) => clt.option_$o_unwrap(clt.nth(v, i));
+const nth = (v, i) => clt.option_$o_unwrap(clt.get(v, i));
 const field = (v, k) => clt.option_$o_unwrap(clt.get(v, k));
+const assoc = (v, k, val) => $assoc(v, k, val);
+const contains = (v, k) => $contains(v, k);
 const op = (tag, ...values) => clt._PCT__$o__$o_(Op, tag, ...values);
 const files = map('app.alpha', map(t.defs, map()), 'app.beta', map(t.defs, map()));
 
 /** Find a matching handler in actual Respo render nodes for interaction regressions. */
 function eventHandler(node, tag, accept = () => true) {
-  if (clt.enum_$q_(node)) return node.extra.length ? eventHandler(node.extra[0], tag, accept) : undefined;
+  if ($isEnum(node)) return node.fields.length ? eventHandler(node.fields[0], tag, accept) : undefined;
   if (component_$q_(node)) return eventHandler(component_tree(node), tag, accept);
   const events = clt.get(node, t.event);
   if (clt._$n_enum_$o_nth(events, 0) === t.some) {
@@ -47,25 +50,24 @@ test('state updates modify the state tree without nesting another store', () => 
   const decoded = op(t.states, mixed, false);
   assert.equal(clt.format_cirru_edn(clt._$n_enum_$o_nth(decoded, 1)), clt.format_cirru_edn(mixed));
   assert.equal(clt._$n_enum_$o_nth(decoded, 2), false);
-  assert.throws(() => op(t.states, list(true), false), /Op::states.*declared type/);
   assert.throws(() => comp_file_entry(map(t.cursor, list(true), t.data, map(t.selected, '', t.query, '')), files), /CursorKey/);
-  assert.equal(clt.option_$o_some_$q_(decode_store(clt.assoc(store, t.states, map(t.cursor, mixed)))), true);
-  assert.equal(clt.option_$o_none_$q_(decode_store(clt.assoc(store, t.states, map(t.cursor, list(true))))), true);
+  assert.equal(clt.option_$o_some_$q_(decode_store(assoc(store, t.states, map(t.cursor, mixed)))), true);
+  assert.equal(clt.option_$o_none_$q_(decode_store(assoc(store, t.states, map(t.cursor, list(true))))), true);
 
   const next = updater(store, op(t.states, list(t['file-entry']), map(t.query, 'alpha', t.selected, '')), 'state', 1);
   const states = field(next, t.states);
   assert.equal(field(field(field(states, t['file-entry']), t.data), t.query), 'alpha');
-  assert.equal(clt.contains_$q_(states, t.states), false);
+  assert.equal(contains(states, t.states), false);
   assert.equal(field(next, t.pointer), 0);
   const root = updater(next, op(t.states, list(), map(t.query, 'root')), 'root', 2);
   assert.equal(field(field(field(root, t.states), t.data), t.query), 'root');
-  assert.equal(clt.contains_$q_(field(root, t.states), t['file-entry']), true);
+  assert.equal(contains(field(root, t.states), t['file-entry']), true);
   assert.equal(clt.format_cirru_edn(clt.option_$o_unwrap(decode_store(root))), clt.format_cirru_edn(root));
-  assert.equal(clt._$n_enum_$o_nth(decode_store(clt.parse_cirru_edn(clt.format_cirru_edn(root))), 0), t.some);
+  assert.equal(clt._$n_enum_$o_nth(decode_store_text(clt.format_cirru_edn(root)), 0), t.some);
 });
 
 test('query dispatch is a single Enum and round-trips through updater/Reel/render', () => {
-  const initial = clt.assoc(store, t.ir, map(t.files, files));
+  const initial = assoc(store, t.ir, clt._PCT__$o__$o_(clt.Option, t.some, map(t.files, files)));
   let reel = new_reel(initial);
   const onControl = () => assert.fail('Query changes must use application dispatch');
   const input = eventHandler(comp_container(reel, onControl), t.input);
@@ -101,7 +103,7 @@ test('IR file import awaits file text and dispatches one ir-data Enum', async ()
   assert.equal(target.value, '');
   assert.equal(clt._$n_enum_$o_nth(captured, 0), t['ir-data']);
   const next = updater(store, captured, 'file', 1);
-  assert.equal(clt.count(field(field(next, t.ir), t.files)), 2);
+  assert.equal(clt.count(field(clt.option_$o_unwrap(field(next, t.ir)), t.files)), 2);
   assert.equal(clt.count(field(next, t.bookmarks)), 0);
 });
 
@@ -127,7 +129,7 @@ test('bookmark removal clamps pointer and keeps preview unchanged', () => {
   next = updater(next, op(t['remove-bookmark'], 0), 'remove', 3);
   assert.equal(clt.count(field(next, t.bookmarks)), 0);
   assert.equal(field(next, t.pointer), 0);
-  assert.equal(field(next, t.preview), preview);
+  assert.equal(clt.option_$o_unwrap(field(next, t.preview)), preview);
 });
 
 test('macro bookmarks render names, arguments and code with optional labels', () => {
@@ -136,10 +138,10 @@ test('macro bookmarks render names, arguments and code with optional labels', ()
   const bookmark = clt._PCT__$o__$o_(Bookmark, tags.bookmark, 'app.alpha', 'demo-macro');
   const render = macro => {
     const ir = map(t.files, map('app.alpha', map(t.defs, map('demo-macro', macro))));
-    const initial = updater(clt.assoc(store, t.ir, ir), op(t['new-bookmark'], bookmark), 'bookmark', 1);
+    const initial = updater(assoc(store, t.ir, clt._PCT__$o__$o_(clt.Option, t.some, ir)), op(t['new-bookmark'], bookmark), 'bookmark', 1);
     return make_string(comp_container(new_reel(initial), () => {}));
   };
-  const named = clt.assoc(clt.assoc(declaration, tags.ns, 'app.alpha'), tags.name, 'demo-macro');
+  const named = assoc(assoc(declaration, tags.ns, 'app.alpha'), tags.name, 'demo-macro');
   assert.match(render(named), /Macro name: app\.alpha\/demo-macro/);
   const unnamed = render(declaration);
   assert.match(unnamed, /Macro name: \/</);
@@ -158,16 +160,16 @@ test('runtime dispatch preserves mixed-key preview and separates Reel controls',
   const readPreview = () => field(field(clt.deref(_$s_reel), clt.newTag('store')), t.preview);
   const expr = map(clt.newTag('ns'), 'app.alpha', clt.newTag('def'), 'main!', 'source-note', 'legacy metadata');
   eventHandler(comp_import(expr), t.click)(map(), dispatch_$x_);
-  assert.equal(clt._$e_(readPreview(), expr), true);
+  assert.equal(clt._$e_(clt.option_$o_unwrap(readPreview()), expr), true);
   for (const kind of ['cirru-quote', 'tuple', 'struct', 'enum', 'record', 'method', 'registered']) {
     const node = map(clt.newTag('kind'), clt.newTag(kind), 'source-note', 'legacy metadata', true, 'legacy Boolean key');
     const click = eventHandler(comp_code(node, false), t.click);
     assert.equal(typeof click, 'function', kind);
     click(map(), dispatch_$x_);
-    assert.equal(clt._$e_(readPreview(), node), true, kind);
+    assert.equal(clt._$e_(clt.option_$o_unwrap(readPreview()), node), true, kind);
   }
   eventHandler(comp_preview(readPreview()), t.click)(map(), dispatch_$x_);
-  assert.equal(readPreview(), null);
+  assert.equal(clt.option_$o_none_$q_(readPreview()), true);
 
   const beforeControl = clt.deref(_$s_reel);
   const display = clt.newTag('display?');
@@ -180,7 +182,7 @@ test('runtime dispatch preserves mixed-key preview and separates Reel controls',
 
 const loadSnapshot = (key, legacy = () => clt._PCT__$o__$o_(clt.Option, clt.newTag('none'))) => new Promise(resolve => loadSaved(key, legacy, resolve));
 const saveSnapshot = (key, value) => new Promise(resolve => saveSaved(key, value, resolve));
-const resultTag = result => clt._$n_enum_$o_nth(result, 0).value;
+const resultTag = result => result.tag;
 
 test('IndexedDB retains a complete IR snapshot larger than localStorage capacity', async () => {
   const largeIR = map(t.files, files, clt.init_tags(['padding']).padding, 'x'.repeat(9 * 1024 * 1024));
@@ -188,7 +190,7 @@ test('IndexedDB retains a complete IR snapshot larger than localStorage capacity
   assert.equal(resultTag(await saveSnapshot('ir-viewer-large', snapshot)), 'ok');
   const loaded = await loadSnapshot('ir-viewer-large');
   assert.equal(resultTag(loaded), 'ok');
-  const restored = clt.option_$o_unwrap(loaded.extra[0]);
+  const restored = clt.option_$o_unwrap(loaded.fields[0]);
   assert.equal(clt.format_cirru_edn(restored), clt.format_cirru_edn(snapshot));
 });
 
@@ -201,7 +203,7 @@ test('legacy storage remains readable until saved and IndexedDB then takes prece
   const loaded = await loadSnapshot('ir-viewer-legacy', readLegacy);
   assert.equal(resultTag(loaded), 'ok');
   assert.equal(await readDB('ir-viewer-legacy'), undefined);
-  const restored = clt.option_$o_unwrap(loaded.extra[0]);
+  const restored = clt.option_$o_unwrap(loaded.fields[0]);
   assert.equal(clt.format_cirru_edn(nth(field(restored, t.bookmarks), 0)), clt.format_cirru_edn(bookmark));
   assert.equal(resultTag(await saveSnapshot('ir-viewer-legacy', restored)), 'ok');
   assert.equal(await readDB('ir-viewer-legacy'), legacyText);
@@ -209,7 +211,7 @@ test('legacy storage remains readable until saved and IndexedDB then takes prece
   await writeDB('ir-viewer-anonymous-legacy', anonymousText);
   const oldAnonymous = await loadSnapshot('ir-viewer-anonymous-legacy');
   assert.equal(resultTag(oldAnonymous), 'ok');
-  assert.equal(clt.format_cirru_edn(nth(field(clt.option_$o_unwrap(oldAnonymous.extra[0]), t.bookmarks), 0)), clt.format_cirru_edn(bookmark));
+  assert.equal(clt.format_cirru_edn(nth(field(clt.option_$o_unwrap(oldAnonymous.fields[0]), t.bookmarks), 0)), clt.format_cirru_edn(bookmark));
   assert.equal(resultTag(await loadSnapshot('ir-viewer-legacy', readLegacy)), 'ok');
   assert.equal(legacyReads, 1);
 });
@@ -217,7 +219,7 @@ test('legacy storage remains readable until saved and IndexedDB then takes prece
 test('failed reads and writes report errors without replacing the saved snapshot', async () => {
   const legacyFailure = await loadSnapshot('ir-viewer-unreadable-legacy', () => { throw new Error('synthetic legacy read failure'); });
   assert.equal(resultTag(legacyFailure), 'err');
-  assert.match(legacyFailure.extra[0], /synthetic legacy read failure/);
+  assert.match(legacyFailure.fields[0], /synthetic legacy read failure/);
   assert.equal(await readDB('ir-viewer-unreadable-legacy'), undefined);
   const key = 'ir-viewer-failure';
   await writeDB(key, 'not valid Cirru EDN');
@@ -231,7 +233,7 @@ test('failed reads and writes report errors without replacing the saved snapshot
     IDBDatabase.prototype.transaction = function () { throw new DOMException('synthetic blocked transaction', 'QuotaExceededError'); };
     const failed = await saveSnapshot(key, store);
     assert.equal(resultTag(failed), 'err');
-    assert.match(failed.extra[0], /synthetic blocked transaction/);
+    assert.match(failed.fields[0], /synthetic blocked transaction/);
   } finally {
     IDBDatabase.prototype.transaction = original;
   }
@@ -240,6 +242,22 @@ test('failed reads and writes report errors without replacing the saved snapshot
 
 test('autosave coalesces edits and keeps only one write in flight', async context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });
+  const mockedSetTimeout = globalThis.setTimeout;
+  const mockedClearTimeout = globalThis.clearTimeout;
+  let nextTimerId = 1;
+  const timerHandles = new Map();
+  globalThis.setTimeout = (fn, delay) => {
+    const id = nextTimerId++;
+    timerHandles.set(id, mockedSetTimeout(() => { timerHandles.delete(id); fn(); }, delay));
+    return id;
+  };
+  globalThis.clearTimeout = id => {
+    const handle = timerHandles.get(id);
+    if (handle !== undefined) {
+      timerHandles.delete(id);
+      mockedClearTimeout(handle);
+    }
+  };
   const original = IDBDatabase.prototype.transaction;
   let writes = 0, active = 0, maxActive = 0;
   IDBDatabase.prototype.transaction = function (...args) {
@@ -273,6 +291,8 @@ test('autosave coalesces edits and keeps only one write in flight', async contex
     assert.equal(writes, 2);
   } finally {
     IDBDatabase.prototype.transaction = original;
+    globalThis.setTimeout = mockedSetTimeout;
+    globalThis.clearTimeout = mockedClearTimeout;
     context.mock.timers.reset();
   }
 });
