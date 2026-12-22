@@ -3,67 +3,54 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/
       :type-slots $ {} $ :dispatch-op 'app.types/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'calcit-fn? $ %{} 'CodeEntry (:doc |)
+        'calcit-fn? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-fn? (x) (kind-tag? x :fn)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-import? $ %{} 'CodeEntry (:doc |)
+        'calcit-import? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-import? (x) (kind-tag? x :import)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-literal? $ %{} 'CodeEntry (:doc |)
+        'calcit-literal? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-literal? (x)
             match x
               (Number _) true
               (String _) true
               (Bool _) true
               _ $ or (kind-tag? x :symbol) (kind-tag? x :number) (calcit-tag? x) (kind-tag? x :proc) (kind-tag? x :syntax) (kind-tag? x :local) (kind-tag? x :registered)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-local? $ %{} 'CodeEntry (:doc |)
+        'calcit-local? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-local? (x) (kind-tag? x :local)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-macro? $ %{} 'CodeEntry (:doc |)
+        'calcit-macro? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-macro? (x) (kind-tag? x :macro)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-method? $ %{} 'CodeEntry (:doc |)
+        'calcit-method? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-method? (x) (kind-tag? x :method)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-proc? $ %{} 'CodeEntry (:doc |)
+        'calcit-proc? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-proc? (x) (kind-tag? x :proc)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-raw-code? $ %{} 'CodeEntry (:doc |)
+        'calcit-raw-code? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-raw-code? (x) (kind-tag? x :raw-code)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-registered? $ %{} 'CodeEntry (:doc |)
+        'calcit-registered? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-registered? (x) (kind-tag? x :registered)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-symbol? $ %{} 'CodeEntry (:doc |)
+        'calcit-symbol? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-symbol? (x) (kind-tag? x :symbol)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-syntax? $ %{} 'CodeEntry (:doc |)
+        'calcit-syntax? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-syntax? (x) (kind-tag? x :syntax)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'calcit-tag? $ %{} 'CodeEntry (:doc |)
+        'calcit-tag? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-tag? (x) (kind-string? x |tag)
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> Bool)
-        'comp-bookmarks $ %{} 'CodeEntry (:doc |)
+        'comp-bookmarks $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-bookmarks (bookmarks pointer)
             keyed->
               {} (:class-name css/column)
@@ -90,9 +77,8 @@
                             :features :io :state
                           d! $ app.types/Op :remove-bookmark idx
                       comp-close $ Some $ respo-ui.schema/ButtonOptions :kind None :type None :disabled None :on-click on-remove :class-name (Some style-close) :style None
-          :examples $ []
           :schema $ quote $ Fn (List types/Bookmark) Number (-> respo.schema/Component) (:features :io :state)
-        'comp-code $ %{} 'CodeEntry (:doc |)
+        'comp-code $ %{} 'CodeEntry
           :code $ quote $ defn comp-code (expr last?)
             match expr
               (Tag _)
@@ -159,9 +145,8 @@
               _ $ respo.schema/RenderNode :element $ pre
                 {} $ :class-name css-code-default
                 <> $ to-lispy-string expr
-          :examples $ []
           :schema $ quote $ Fn types/IrValue Bool (-> respo.schema/RenderNode)
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
@@ -232,12 +217,11 @@
                 if dev?
                   Some $ comp-inspect |Store store $ {} (:bottom 0)
                   , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State types/Op types/StoreData)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :state
-        'comp-file $ %{} 'CodeEntry (:doc |)
+        'comp-file $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-file (ns file selected-def)
             div
               {} $ :class-name $ str-spaced css/column
@@ -273,9 +257,8 @@
                               :features :io :state
                             d! $ app.types/Op :new-bookmark $ app.types/Bookmark :bookmark ns name
                         <> name
-          :examples $ []
           :schema $ quote $ Fn String (Map types/IrValue types/IrValue) String (-> respo.schema/Component)
-        'comp-file-entry $ %{} 'CodeEntry (:doc |)
+        'comp-file-entry $ %{} 'CodeEntry
           :code $ quote $ defn comp-file-entry (states files)
             let
                 cursor $ extract-cursor states
@@ -395,9 +378,8 @@
                                   (:ok ir)
                                     d! $ app.types/Op :ir-data ir
                     div ({}) (<> "|Pick IR file")
-          :examples $ []
           :schema $ quote $ Fn respo.schema/States (Map types/IrValue types/IrValue) (-> respo.schema/Element) (:features :js-ffi)
-        'comp-fn $ %{} 'CodeEntry (:doc |)
+        'comp-fn $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-fn (f)
             div
               {} $ :class-name css-pad8
@@ -419,9 +401,8 @@
                 comp-code
                   .unwrap-or (get f :code) (assert-type None types/IrValue)
                   , false
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
-        'comp-import $ %{} 'CodeEntry (:doc |)
+        'comp-import $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-import (expr)
             div
               {}
@@ -483,9 +464,8 @@
                       str |type: $ format-type-display $ format-type-info t |
                       , style-tiny-hint
                 (:none) None
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
-        'comp-ir-kind $ %{} 'CodeEntry (:doc |)
+        'comp-ir-kind $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-ir-kind (expr kind)
             div
               {} (:class-name css/column)
@@ -498,9 +478,8 @@
                   d! $ app.types/Op :preview expr
               <> (str "|ir " kind) style-tiny-hint
               <> (to-lispy-string expr) css-code-default
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) Tag (-> respo.schema/Component)
-        'comp-local $ %{} 'CodeEntry (:doc |)
+        'comp-local $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-local (expr)
             div
               {}
@@ -521,9 +500,8 @@
                     t $ .unwrap-or (get expr :type-info) (assert-type |unknown types/IrValue)
                   format-type-display $ format-type-info t |
                 , style-tiny-hint
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
-        'comp-macro $ %{} 'CodeEntry (:doc |)
+        'comp-macro $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-macro (f)
             div
               {} $ :class-name css-pad8
@@ -545,9 +523,8 @@
                 comp-code
                   .unwrap-or (get f :code) (assert-type None types/IrValue)
                   , false
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
-        'comp-method $ %{} 'CodeEntry (:doc |)
+        'comp-method $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-method (expr)
             div
               {} (:class-name css/column)
@@ -568,9 +545,8 @@
                   .map (get expr :behavior) str
                   , |
                 , style-tiny-hint
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
-        'comp-preview $ %{} 'CodeEntry (:doc |)
+        'comp-preview $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-preview (data)
             match data
               (:some preview)
@@ -587,11 +563,10 @@
                       d! $ app.types/Op :close-preview
               (:none)
                 div $ {}
-          :examples $ []
           :schema $ quote $ Fn
             Option $ Map types/IrValue types/IrValue
             -> respo.schema/Component
-        'comp-proc $ %{} 'CodeEntry (:doc |)
+        'comp-proc $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-proc (expr)
             div
               {} (:class-name css/column)
@@ -622,18 +597,16 @@
                       (:none) |
                   , style-tiny-hint
                 <> |
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
-        'comp-raw-code $ %{} 'CodeEntry (:doc |)
+        'comp-raw-code $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-raw-code (label)
             div
               {} (:class-name css/column)
                 :style $ {} (:display :inline-flex) (:line-height |1.2)
               <> label
               <> "|js raw" style-tiny-hint
-          :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Component)
-        'comp-registered $ %{} 'CodeEntry (:doc |)
+        'comp-registered $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-registered (expr)
             div
               {} $ :class-name $ str-spaced css/column css-code-symbol
@@ -649,9 +622,8 @@
                 <> $ .unwrap-or
                   .map (get expr :alias) str
                   , |
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
-        'comp-symbol $ %{} 'CodeEntry (:doc |)
+        'comp-symbol $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-symbol (expr)
             div
               {}
@@ -672,104 +644,91 @@
                     .map (get expr :ns) str
                     , |
                   , css-code-symbol-ns
-          :examples $ []
           :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
-        'comp-syntax $ %{} 'CodeEntry (:doc |)
+        'comp-syntax $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-syntax (label)
             div
               {} (:class-name css/column)
                 :style $ {} (:display :inline-flex) (:line-height |1.2)
               <> label css-code-syntax
               <> |syntax style-tiny-hint
-          :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Component)
-        'css-code-default $ %{} 'CodeEntry (:doc |)
+        'css-code-default $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-default
             {} $ |$0 $ {}
               :color $ hsl 200 80 60
               :margin "|0 4px"
               :white-space :pre
               :display :inline-block
-          :examples $ []
           :schema $ quote String
-        'css-code-expr $ %{} 'CodeEntry (:doc |)
+        'css-code-expr $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-expr
             {} $ |$0 $ {} (:border-width "|1px 0 0 1px") (:margin-left |14px) (:padding-left |2px) (:font-family ui/font-code) (:margin-bottom |2px) (:margin-top |4px) (:vertical-align :top) (:border-style :solid) (:border-radius |8px)
-          :examples $ []
           :schema $ quote String
-        'css-code-fn $ %{} 'CodeEntry (:doc |)
+        'css-code-fn $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-fn
             {} $ |$0 $ {}
               :color $ hsl 0 80 50
               :margin "|0 4px"
               :white-space :pre-line
               :display :inline-block
-          :examples $ []
           :schema $ quote String
-        'css-code-method $ %{} 'CodeEntry (:doc |)
+        'css-code-method $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-method
             {} $ |$0 $ {}
               :color $ hsl 300 90 40
               :margin "|0 4px"
               :white-space :pre-line
               :display :inline-block
-          :examples $ []
           :schema $ quote String
-        'css-code-proc $ %{} 'CodeEntry (:doc |)
+        'css-code-proc $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-proc
             {} $ |$0 $ {}
               :color $ hsl 0 80 50
               :margin "|0 4px"
               :white-space :pre-line
               :display :inline-block
-          :examples $ []
           :schema $ quote String
-        'css-code-symbol $ %{} 'CodeEntry (:doc |)
+        'css-code-symbol $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-symbol
             {} $ |$0 $ {} (:display :inline-flex) (:margin "|0px 4px") (:padding "|0 4px") (:line-height |1.2)
-          :examples $ []
           :schema $ quote String
-        'css-code-symbol-ns $ %{} 'CodeEntry (:doc |)
+        'css-code-symbol-ns $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-symbol-ns
             {} $ |$0 $ {} (:font-size 8)
               :color $ hsl 0 0 80
               :font-family ui/font-normal
-          :examples $ []
           :schema $ quote String
-        'css-code-symbol-resolved-ns $ %{} 'CodeEntry (:doc |)
+        'css-code-symbol-resolved-ns $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-symbol-resolved-ns
             {} $ |$0 $ {} (:font-size |8px) (:white-space :nowrap) (:font-family ui/font-normal)
               :color $ hsl 0 80 70
-          :examples $ []
           :schema $ quote String
-        'css-code-syntax $ %{} 'CodeEntry (:doc |)
+        'css-code-syntax $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-syntax
             {} $ |$0 $ {}
               :color $ hsl 0 80 50
               :margin "|0 4px"
               :white-space :pre-line
               :display :inline-block
-          :examples $ []
           :schema $ quote String
-        'css-code-tag $ %{} 'CodeEntry (:doc |)
+        'css-code-tag $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-tag
             {} $ |$0 $ {}
               :color $ hsl 200 80 40
               :margin "|0 4px"
               :white-space :pre-line
               :display :inline-block
-          :examples $ []
           :schema $ quote String
-        'css-expr-area $ %{} 'CodeEntry (:doc |)
+        'css-expr-area $ %{} 'CodeEntry
           :code $ quote $ defstyle css-expr-area
             {}
               |& $ {} $ :border-color "|hsl(0,0%,92%)"
               |&:hover $ {} $ :border-color "|hsl(0,0%,70%)"
               (str "|&:has(." css-code-expr "|:hover)")
                 {} $ :border-color "|hsl(0,0%,92%)"
-          :examples $ []
           :schema $ quote String
-        'css-file-button $ %{} 'CodeEntry (:doc |)
+        'css-file-button $ %{} 'CodeEntry
           :code $ quote $ defstyle css-file-button
             {}
               |$0 $ {} (:width 120) (:position :relative) (:border-radius 8)
@@ -785,29 +744,25 @@
                 :box-shadow $ str "|1px 1px 4px " $ hsl 0 0 0 0.2
                 :background-color $ hsl 200 90 76
               |$0:active $ {} (:transition-duration |0ms) (:transform "|scale(1.02)")
-          :examples $ []
           :schema $ quote String
-        'css-hover-item $ %{} 'CodeEntry (:doc |)
+        'css-hover-item $ %{} 'CodeEntry
           :code $ quote $ defstyle css-hover-item
             {}
               |& $ {} (:font-size 12) (:cursor :pointer)
               |&:hover $ {} $ :background-color "|hsl(350,0%,95%)"
-          :examples $ []
           :schema $ quote String
-        'css-pad8 $ %{} 'CodeEntry (:doc |)
+        'css-pad8 $ %{} 'CodeEntry
           :code $ quote $ defstyle css-pad8
             {} $ |& $ {} (:padding "|0 8px")
-          :examples $ []
           :schema $ quote String
-        'css-preview-close $ %{} 'CodeEntry (:doc |)
+        'css-preview-close $ %{} 'CodeEntry
           :code $ quote $ defstyle css-preview-close
             {} $ |$0 $ {} (:position :absolute) (:top 4) (:right 4)
               :color $ hsl 0 80 60
               :cursor :pointer
               :font-size 14
-          :examples $ []
           :schema $ quote String
-        'css-preview-tip $ %{} 'CodeEntry (:doc |)
+        'css-preview-tip $ %{} 'CodeEntry
           :code $ quote $ defstyle css-preview-tip
             {} $ |$0 $ {} (:position :absolute) (:bottom 0) (:right 0)
               :background-color $ hsl 0 0 100 0.6
@@ -817,9 +772,8 @@
               :font-size 12
               :line-height |20px
               :padding 8
-          :examples $ []
           :schema $ quote String
-        'extract-cursor $ %{} 'CodeEntry (:doc |)
+        'extract-cursor $ %{} 'CodeEntry
           :code $ quote $ defn extract-cursor (states)
             match (get states :cursor)
               (:some value)
@@ -835,10 +789,9 @@
                           _ $ raise "|Invalid CursorKey in states :cursor"
                   _ $ raise "|Expected List for states :cursor"
               (:none) ([])
-          :examples $ []
           :schema $ quote $ Fn respo.schema/States
             -> $ List types/CursorKey
-        'format-type-display $ %{} 'CodeEntry (:doc |)
+        'format-type-display $ %{} 'CodeEntry
           :code $ quote $ defn format-type-display (t)
             match t
               (Option opt)
@@ -847,9 +800,8 @@
                   (:some inner) (format-type-display inner)
               (String text) text
               _ $ trim $ format-cirru-edn t
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> String)
-        'format-type-info $ %{} 'CodeEntry (:doc |)
+        'format-type-info $ %{} 'CodeEntry
           :code $ quote $ defn format-type-info (t indent)
             match t
               (Option opt)
@@ -937,7 +889,6 @@
                       [] |variadic inner-entry
                   true $ trim $ format-cirru-edn t
               _ $ trim $ format-cirru-edn t
-          :examples $ []
           :schema $ quote $ Fn types/IrValue String (-> types/IrValue)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-type-labels)
             :code $ quote $ do
@@ -969,7 +920,6 @@
                       _ false
                   (:none) false
               _ false
-          :examples $ []
           :schema $ quote $ Fn types/IrValue String (-> Bool)
         'kind-tag? $ %{} 'CodeEntry
           :doc "|Validate a tag discriminator read from an open Calcit IR map."
@@ -983,18 +933,16 @@
                       _ false
                   (:none) false
               _ false
-          :examples $ []
           :schema $ quote $ Fn types/IrValue Tag (-> Bool)
-        'label-to-string $ %{} 'CodeEntry (:doc |)
+        'label-to-string $ %{} 'CodeEntry
           :code $ quote $ defn label-to-string (label)
             match label
               (String s) s
               (Tag t) (.to-string t)
               (Symbol s) (.to-string s)
               _ $ format-type-display label
-          :examples $ []
           :schema $ quote $ Fn types/IrValue (-> String)
-        'preview-kind $ %{} 'CodeEntry (:doc |)
+        'preview-kind $ %{} 'CodeEntry
           :code $ quote $ defn preview-kind (x)
             match x
               (Map m)
@@ -1009,85 +957,73 @@
                       _ None
                   (:none) None
               _ None
-          :examples $ []
           :schema $ quote $ Fn types/IrValue
             -> $ Option Tag
-        'style-bookmark $ %{} 'CodeEntry (:doc |)
+        'style-bookmark $ %{} 'CodeEntry
           :code $ quote $ defstyle style-bookmark
             {}
               |& $ {} (:cursor :pointer) (:padding "|0 8px") (:position :relative)
               |&:hover $ {} $ :background-color (hsl 0 0 98)
               (str "|&:hover ." style-close)
                 {} $ :opacity 1
-          :examples $ []
           :schema $ quote String
-        'style-bookmark-selected $ %{} 'CodeEntry (:doc |)
+        'style-bookmark-selected $ %{} 'CodeEntry
           :code $ quote $ defstyle style-bookmark-selected
             {} $ |& $ {}
               :background-color $ hsl 0 0 96
-          :examples $ []
           :schema $ quote String
-        'style-close $ %{} 'CodeEntry (:doc |)
+        'style-close $ %{} 'CodeEntry
           :code $ quote $ defstyle style-close
             {} $ |& $ {} (:position :absolute) (:opacity 0) (:right 4) (:top 6) (:font-size 12) (:font-weight |100)
-          :examples $ []
           :schema $ quote String
-        'style-import-ns $ %{} 'CodeEntry (:doc |)
+        'style-import-ns $ %{} 'CodeEntry
           :code $ quote $ defstyle style-import-ns
             {} $ |& $ {} (:font-size 10)
               :color $ hsl 0 0 80
               :margin-left 4
-          :examples $ []
           :schema $ quote String
-        'style-tiny-hint $ %{} 'CodeEntry (:doc |)
+        'style-tiny-hint $ %{} 'CodeEntry
           :code $ quote $ defstyle style-tiny-hint
             {} $ |& $ {} (:font-size 10) (:margin-left 8) (:line-height |16px) (:white-space :pre-wrap)
               :color $ hsl 0 0 80
-          :examples $ []
           :schema $ quote String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require (respo-ui.core :as ui)
-            respo.core :refer $ defcomp defeffect <> >> div button textarea span input pre keyed-> keyed-element a event-value
-            respo.comp.space :refer $ =<
-            respo.comp.inspect :refer $ comp-inspect
-            reel.comp.reel :refer $ comp-typed-reel
-            app.config :refer $ dev?
-            respo.util.format :refer $ hsl
-            respo.css :refer $ defstyle
-            respo-ui.css :as css
-            respo-ui.comp :refer $ comp-close
-            app.types :as types
-            js-ffi.contract :as contract
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require (respo-ui.core :as ui)
+          respo.core :refer $ defcomp defeffect <> >> div button textarea span input pre keyed-> keyed-element a event-value
+          respo.comp.space :refer $ =<
+          respo.comp.inspect :refer $ comp-inspect
+          reel.comp.reel :refer $ comp-typed-reel
+          app.config :refer $ dev?
+          respo.util.format :refer $ hsl
+          respo.css :refer $ defstyle
+          respo-ui.css :as css
+          respo-ui.comp :refer $ comp-close
+          app.types :as types
+          js-ffi.contract :as contract
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:title |Calcit) (:icon |http://cdn.tiye.me/logo/mvc-works.png) (:storage-key |calcit-ir-viewer)
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*mounted? $ %{} 'CodeEntry (:doc |)
+        '*mounted? $ %{} 'CodeEntry
           :code $ quote $ defref *mounted? false
-          :examples $ []
           :schema $ quote $ Ref Bool
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref (typed/State types/Op types/StoreData)
-        '*storage-ready? $ %{} 'CodeEntry (:doc |)
+        '*storage-ready? $ %{} 'CodeEntry
           :code $ quote $ defref *storage-ready? false
-          :examples $ []
           :schema $ quote $ Ref Bool
-        'apply-op! $ %{} 'CodeEntry (:doc |)
+        'apply-op! $ %{} 'CodeEntry
           :code $ quote $ defn apply-op! (op)
             when config/dev? $ println |Dispatch: op
             let
@@ -1108,13 +1044,11 @@
                         , true
               when (and updated? @*mounted?) (render-app!) (schedule-storage!)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn types/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op) (apply-op! op)
-          :examples $ []
           :schema $ quote $ Fn types/Op (-> Unit) (:features :io :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             println "|Running mode:" $ if config/dev? |dev |release
             app.storage/load!
@@ -1144,24 +1078,20 @@
                 println "|App started."
                 , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ defn mount-target ()
             .unwrap $ respo.ffi.browser/query-selector |.app
-          :examples $ []
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control) (apply-op! control)
-          :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             when @*storage-ready? $ app.storage/flush-save!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
               do (clear-cache!)
@@ -1171,25 +1101,22 @@
                 show-hud! |ok~ |Ok
               show-hud-js! |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! (mount-target)
               fn () $ comp-container @*reel on-control!
               , dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'repeat! $ %{} 'CodeEntry (:doc |)
+        'repeat! $ %{} 'CodeEntry
           :code $ quote $ defn repeat! (duration cb)
             browser/set-interval! cb $ * 1000 duration
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number
             Fn $ -> Unit
             -> Unit
             :features :js-ffi
-        'schedule-storage! $ %{} 'CodeEntry (:doc |)
+        'schedule-storage! $ %{} 'CodeEntry
           :code $ quote $ defn schedule-storage! ()
             when @*storage-ready? $ app.storage/queue-save!
               .unwrap $ get config/site :storage-key
@@ -1202,66 +1129,57 @@
                       show-hud! |error $ str "|Could not save locally; keep the IR file. " message
                       , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'show-hud! $ %{} 'CodeEntry (:doc |)
+        'show-hud! $ %{} 'CodeEntry
           :code $ quote $ defn show-hud! (kind message)
             let
                 hud-fn! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
               hud-fn! kind message
-          :examples $ []
           :schema $ quote $ Fn String String (-> Unit) (:features :io :js-ffi)
-        'show-hud-js! $ %{} 'CodeEntry (:doc |)
+        'show-hud-js! $ %{} 'CodeEntry
           :code $ quote $ defn show-hud-js! (kind message)
             let
                 hud-fn! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :io :js-ffi)
               hud-fn! kind message
-          :examples $ []
           :schema $ quote $ Fn String JsObject (-> Unit) (:features :io :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render-with! clear-cache!
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            app.schema :as schema
-            app.types :as types
-            reel.typed :as typed
-            app.config :as config
-            js-ffi.browser :as browser
-            js-ffi.shared :as shared
-            |./calcit.build-errors.mjs :default build-errors
-            |bottom-tip :default hud!
-            reel.util :refer $ listen-devtools!
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render-with! clear-cache!
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          app.schema :as schema
+          app.types :as types
+          reel.typed :as typed
+          app.config :as config
+          js-ffi.browser :as browser
+          js-ffi.shared :as shared
+          |./calcit.build-errors.mjs :default build-errors
+          |bottom-tip :default hud!
+          reel.util :refer $ listen-devtools!
     'app.schema $ %{} 'FileEntry
       :defs $ {} $ 'store
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ def store
             app.types/StoreData :states
               {} $ :cursor $ []
               , :ir None :preview None :bookmarks ([]) :pointer 0
-          :examples $ []
           :schema $ quote app.types/StoreData
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.storage $ %{} 'FileEntry
       :defs $ {}
-        '*pending-save $ %{} 'CodeEntry (:doc |)
+        '*pending-save $ %{} 'CodeEntry
           :code $ quote $ defref *pending-save None
-          :examples $ []
           :schema $ quote $ Ref (Option SaveRequest)
-        '*save-timer $ %{} 'CodeEntry (:doc |)
+        '*save-timer $ %{} 'CodeEntry
           :code $ quote $ defref *save-timer None
-          :examples $ []
           :schema $ quote $ Ref (Option Number)
-        '*saving? $ %{} 'CodeEntry (:doc |)
+        '*saving? $ %{} 'CodeEntry
           :code $ quote $ defref *saving? false
-          :examples $ []
           :schema $ quote $ Ref Bool
-        'SaveRequest $ %{} 'CodeEntry (:doc |)
+        'SaveRequest $ %{} 'CodeEntry
           :code $ quote $ defstruct SaveRequest (:key String) (:stored types/StoreData)
             :complete! $ Fn (Result Unit String) (-> Unit) (:features :io :js-ffi :state)
-          :examples $ []
           :schema $ quote StructDef
         'arm-save! $ %{} 'CodeEntry (:doc "|重置自动保存的 1 秒尾沿定时器；计时结束仅刷新待存请求，不在用户每次输入时序列化完整 IR。")
           :code $ quote $ defn arm-save! ()
@@ -1272,9 +1190,8 @@
               fn () (reset! *save-timer None) (flush-save!)
               , 1000
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'decode-saved $ %{} 'CodeEntry (:doc |)
+        'decode-saved $ %{} 'CodeEntry
           :code $ quote $ defn decode-saved (text)
             match (types/parse-raw-edn text)
               (:err msg)
@@ -1284,7 +1201,6 @@
                   (:some stored)
                     Result :ok $ Some stored
                   (:none) (Result :err "|Invalid saved IR Viewer state")
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Result (Option types/StoreData) String
         'flush-save! $ %{} 'CodeEntry
@@ -1315,7 +1231,6 @@
                         , &unit
                     , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'load! $ %{} 'CodeEntry
           :doc "|异步优先读取 IndexedDB；无记录时才调用旧 localStorage 读取回调。Result 错误不删除或覆盖原记录。"
@@ -1351,7 +1266,6 @@
                         complete! $ Result :err $ :message (shared/normalize-error error)
                         , &unit
                     , &unit
-          :examples $ []
           :schema $ quote $ Fn String
             Fn
               -> $ Option String
@@ -1368,7 +1282,6 @@
             reset! *pending-save $ Some $ SaveRequest :key key :stored stored :complete! complete!
             arm-save!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn String types/StoreData
             Fn (Result Unit String) (-> Unit) (:features :io :js-ffi :state)
             -> Unit
@@ -1394,58 +1307,49 @@
                         complete! $ Result :err $ :message (shared/normalize-error error)
                         , &unit
                     , &unit
-          :examples $ []
           :schema $ quote $ Fn String types/StoreData
             Fn (Result Unit String) (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :io :js-ffi :state
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.storage
-          :require (|idb-keyval :as idb) (app.types :as types) (js-ffi.shared :as shared) (js-ffi.contract :as contract) (js-ffi.browser :as browser)
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.storage $ :require (|idb-keyval :as idb) (app.types :as types) (js-ffi.shared :as shared) (js-ffi.contract :as contract) (js-ffi.browser :as browser)
     'app.types $ %{} 'FileEntry
       :defs $ {}
-        'Bookmark $ %{} 'CodeEntry (:doc |)
+        'Bookmark $ %{} 'CodeEntry
           :code $ quote $ defenum Bookmark (:bookmark String String)
-          :examples $ []
           :schema $ quote EnumDef
-        'CursorKey $ %{} 'CodeEntry (:doc |)
+        'CursorKey $ %{} 'CodeEntry
           :code $ quote $ defunion CursorKey Tag String Number
-          :examples $ []
           :schema $ quote UnionDef
-        'EdnEntry $ %{} 'CodeEntry (:doc |)
+        'EdnEntry $ %{} 'CodeEntry
           :code $ quote $ defstruct EdnEntry (:key RawEdn) (:val RawEdn)
-          :examples $ []
           :schema $ quote StructDef
-        'FileHost $ %{} 'CodeEntry (:doc |)
+        'FileHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FileHost (:name 'String) (:size 'Number) (:mime-type 'String) (:last-modified 'Number)
             .text $ Fn app.types/FileHost $ -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:last-modified |lastModified) (:mime-type |type)
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
-        'FileInputHost $ %{} 'CodeEntry (:doc |)
+        'FileInputHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FileInputHost (:value 'String)
             :files $ JsNullish app.types/FileListHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {}
             :writable $ #{} :value
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
-        'FileListHost $ %{} 'CodeEntry (:doc |)
+        'FileListHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FileListHost (:length 'Number)
             .item $ Fn app.types/FileListHost Number $ -> (JsNullish app.types/FileHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {}
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
-        'IrValue $ %{} 'CodeEntry (:doc |)
+        'IrValue $ %{} 'CodeEntry
           :code $ quote $ defunion IrValue Bool Number String Tag Symbol Buffer (Option app.types/IrValue) (List app.types/IrValue) (Set app.types/IrValue) (Map app.types/IrValue app.types/IrValue)
-          :examples $ []
           :schema $ quote UnionDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List app.types/CursorKey) respo.schema/StateValue
             :ir-data $ Map Tag app.types/IrValue
@@ -1456,9 +1360,8 @@
             :new-bookmark app.types/Bookmark
             :point-to Number
             :remove-bookmark Number
-          :examples $ []
           :schema $ quote EnumDef
-        'RawEdn $ %{} 'CodeEntry (:doc |)
+        'RawEdn $ %{} 'CodeEntry
           :code $ quote $ defenum RawEdn (:nil) (:bool Bool) (:num Number) (:str String) (:tag String) (:sym String)
             :list $ List RawEdn
             :set $ List RawEdn
@@ -1467,21 +1370,18 @@
             :tuple $ List RawEdn
             :enum String String $ List RawEdn
             :quote CirruNode
-          :examples $ []
           :schema $ quote EnumDef
-        'ResolvedOp $ %{} 'CodeEntry (:doc |)
+        'ResolvedOp $ %{} 'CodeEntry
           :code $ quote $ defunion ResolvedOp app.types/Op reel.typed/Control
-          :examples $ []
           :schema $ quote UnionDef
-        'StoreData $ %{} 'CodeEntry (:doc |)
+        'StoreData $ %{} 'CodeEntry
           :code $ quote $ defstruct StoreData (:states respo.schema/States)
             :ir $ Option $ Map Tag app.types/IrValue
             :preview $ Option $ Map app.types/IrValue app.types/IrValue
             :bookmarks $ List app.types/Bookmark
             :pointer Number
-          :examples $ []
           :schema $ quote StructDef
-        'decode-bookmark-raw $ %{} 'CodeEntry (:doc |)
+        'decode-bookmark-raw $ %{} 'CodeEntry
           :code $ quote $ defn decode-bookmark-raw (raw)
             match raw
               (:enum enum-name tag-name items)
@@ -1530,10 +1430,9 @@
                     _ None
                   , None
               _ None
-          :examples $ []
           :schema $ quote $ Fn RawEdn
             -> $ Option Bookmark
-        'decode-edn-list $ %{} 'CodeEntry (:doc |)
+        'decode-edn-list $ %{} 'CodeEntry
           :code $ quote $ defn decode-edn-list (items)
             let
                 init $ Result :ok $ []
@@ -1546,10 +1445,9 @@
                         (:err msg) (Result :err msg)
                         (:ok v)
                           Result :ok $ .append out v
-          :examples $ []
           :schema $ quote $ Fn (List CirruNode)
             -> $ Result (List RawEdn) String
-        'decode-edn-node $ %{} 'CodeEntry (:doc |)
+        'decode-edn-node $ %{} 'CodeEntry
           :code $ quote $ defn decode-edn-node (node)
             match node
               (String leaf)
@@ -1650,10 +1548,9 @@
                           (= op |buf)
                             Result :ok $ RawEdn :list $ []
                           true $ Result :err $ str "|Unknown Cirru EDN operator: " op
-          :examples $ []
           :schema $ quote $ Fn CirruNode
             -> $ Result RawEdn String
-        'decode-edn-pairs $ %{} 'CodeEntry (:doc |)
+        'decode-edn-pairs $ %{} 'CodeEntry
           :code $ quote $ defn decode-edn-pairs (items)
             let
                 init $ Result :ok $ []
@@ -1677,10 +1574,9 @@
                                   (:ok v)
                                     Result :ok $ .append out $ EdnEntry :key k :val v
                             Result :err "|Expected 2-element map entry pair"
-          :examples $ []
           :schema $ quote $ Fn (List CirruNode)
             -> $ Result (List EdnEntry) String
-        'decode-ir-option $ %{} 'CodeEntry (:doc |)
+        'decode-ir-option $ %{} 'CodeEntry
           :code $ quote $ defn decode-ir-option (raw)
             match raw
               (:nil) (Some None)
@@ -1729,10 +1625,9 @@
                       Some $ Some m
                     (:none) None
               _ None
-          :examples $ []
           :schema $ quote $ Fn RawEdn
             -> $ Option $ Option (Map Tag IrValue)
-        'decode-preview-option $ %{} 'CodeEntry (:doc |)
+        'decode-preview-option $ %{} 'CodeEntry
           :code $ quote $ defn decode-preview-option (raw)
             match raw
               (:nil) (Some None)
@@ -1760,7 +1655,6 @@
                     Some $ Some m
                   _ None
               _ None
-          :examples $ []
           :schema $ quote $ Fn RawEdn
             -> $ Option $ Option (Map IrValue IrValue)
         'decode-store $ %{} 'CodeEntry
@@ -1783,10 +1677,9 @@
                             , false
                       _ false
               if cursor-ok? (Some data) None
-          :examples $ []
           :schema $ quote $ Fn StoreData
             -> $ Option StoreData
-        'decode-store-raw $ %{} 'CodeEntry (:doc |)
+        'decode-store-raw $ %{} 'CodeEntry
           :code $ quote $ defn decode-store-raw (data)
             let
                 entries? $ match data
@@ -1877,18 +1770,16 @@
                                       (:none) None
                                       (:some pointer)
                                         Some $ StoreData :states states :ir ir :preview preview :bookmarks bookmarks :pointer pointer
-          :examples $ []
           :schema $ quote $ Fn RawEdn
             -> $ Option StoreData
-        'decode-store-text $ %{} 'CodeEntry (:doc |)
+        'decode-store-text $ %{} 'CodeEntry
           :code $ quote $ defn decode-store-text (text)
             match (parse-raw-edn text)
               (:ok raw) (decode-store-raw raw)
               (:err _) None
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Option StoreData
-        'edn-comment? $ %{} 'CodeEntry (:doc |)
+        'edn-comment? $ %{} 'CodeEntry
           :code $ quote $ defn edn-comment? (node)
             match node
               (String _) false
@@ -1899,9 +1790,8 @@
                       (String s) (= s |;)
                       (List _) false
                   (:none) false
-          :examples $ []
           :schema $ quote $ Fn CirruNode (-> Bool)
-        'edn-name-text $ %{} 'CodeEntry (:doc |)
+        'edn-name-text $ %{} 'CodeEntry
           :code $ quote $ defn edn-name-text (node)
             match node
               (String s)
@@ -1914,10 +1804,9 @@
                     Result :ok $ .slice s 1
                   true $ Result :ok s
               (List _) (Result :err "|Expected name leaf")
-          :examples $ []
           :schema $ quote $ Fn CirruNode
             -> $ Result String String
-        'entries-get $ %{} 'CodeEntry (:doc |)
+        'entries-get $ %{} 'CodeEntry
           :code $ quote $ defn entries-get (entries target-key)
             let
                 init None
@@ -1926,10 +1815,9 @@
                   = (:key entry) target-key
                   Some $ :val entry
                   , acc
-          :examples $ []
           :schema $ quote $ Fn (List EdnEntry) RawEdn
             -> $ Option RawEdn
-        'parse-raw-edn $ %{} 'CodeEntry (:doc |)
+        'parse-raw-edn $ %{} 'CodeEntry
           :code $ quote $ defn parse-raw-edn (text)
             match (try-parse-cirru-list text)
               (:err msg) (Result :err msg)
@@ -1941,10 +1829,9 @@
                     = (.len forms) 1
                     decode-edn-node $ .unwrap $ .get forms 0
                     Result :err "|Expected single Cirru EDN expression"
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Result RawEdn String
-        'raw-edn->ir-map $ %{} 'CodeEntry (:doc |)
+        'raw-edn->ir-map $ %{} 'CodeEntry
           :code $ quote $ defn raw-edn->ir-map (value)
             match value
               (:map entries)
@@ -1968,10 +1855,9 @@
                   (:none)
                     Result :err "|Unsupported IR: expected a full IR with a files map"
               _ $ Result :err "|Unsupported IR: expected a full IR with a files map"
-          :examples $ []
           :schema $ quote $ Fn RawEdn
             -> $ Result (Map Tag IrValue) String
-        'raw-edn->ir-value $ %{} 'CodeEntry (:doc |)
+        'raw-edn->ir-value $ %{} 'CodeEntry
           :code $ quote $ defn raw-edn->ir-value (value)
             match value
               (:nil) None
@@ -2013,9 +1899,8 @@
                   .prepend (map items raw-edn->ir-value) (to-tag tag-name)
               (:quote node)
                 format-cirru ([] node) true
-          :examples $ []
           :schema $ quote $ Fn RawEdn (-> IrValue)
-        'raw-edn->state-value $ %{} 'CodeEntry (:doc |)
+        'raw-edn->state-value $ %{} 'CodeEntry
           :code $ quote $ defn raw-edn->state-value (value)
             match value
               (:nil) (Some None)
@@ -2079,14 +1964,13 @@
                     true None
                   , None
               _ None
-          :examples $ []
           :schema $ quote $ Fn RawEdn
             -> $ Option respo.schema/StateValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.types
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.types
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor data)
@@ -2125,8 +2009,7 @@
                       true pointer
                   -> store (assoc :bookmarks bookmarks) (assoc :pointer next-pointer)
               _ store
-          :examples $ []
           :schema $ quote $ Fn app.types/StoreData app.types/Op String Number (-> app.types/StoreData)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require $ respo.cursor :refer $ update-state-tree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require
+          respo.cursor :refer $ update-state-tree
