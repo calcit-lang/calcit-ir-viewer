@@ -2,6 +2,7 @@
 
 读取官方 Calcit 导出的 `program-ir.cirru`，查看命名空间、定义、类型与预览。
 Demo: http://repo.calcit-lang.org/calcit-ir-viewer/ 。
+在线浏览源码（Calcit Viewer）：[calcit-lang/calcit-ir-viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/calcit-ir-viewer)
 
 ### 使用者影响
 
