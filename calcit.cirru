@@ -9,6 +9,9 @@
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
+        'FileEntryState $ %{} 'CodeEntry
+          :code $ quote $ defstruct FileEntryState (:selected String) (:query String)
+          :schema $ quote StructDef
         'calcit-fn? $ %{} 'CodeEntry
           :code $ quote $ defn calcit-fn? (x) (kind-tag? x :fn)
           :schema $ quote $ Fn types/IrValue (-> Bool)
@@ -150,7 +153,8 @@
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
-                states $ :states store
+                states $ bind-states-value-op (:states store)
+                  fn (cursor next-state) (app.types/Op :states cursor next-state)
                 pointer $ :pointer store
                 bookmarks $ :bookmarks store
                 files $ match (:ir store)
@@ -261,26 +265,12 @@
         'comp-file-entry $ %{} 'CodeEntry
           :code $ quote $ defn comp-file-entry (states files)
             let
-                cursor $ extract-cursor states
-                state $ match (get states :data)
-                  (:some value)
-                    match value
-                      (Map m) m
-                      _ $ {} (:selected |) (:query |)
-                  (:none)
-                    {} (:selected |) (:query |)
-                selected $ match (get state :selected)
-                  (:some v)
-                    match v
-                      (String s) s
-                      _ |
-                  (:none) |
-                query $ match (get state :query)
-                  (:some v)
-                    match v
-                      (String s) s
-                      _ |
-                  (:none) |
+                _ $ extract-cursor states
+                bound-states $ bind-states-value-op states $ fn (cursor next-state) (app.types/Op :states cursor next-state)
+                state-slot $ use-state bound-states FileEntryState $ FileEntryState :selected | :query |
+                state $ .get state-slot
+                selected $ :selected state
+                query $ :query state
               div
                 {}
                   :class-name $ str-spaced css/column
@@ -295,7 +285,9 @@
                         Fn types/Op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
-                      d! $ app.types/Op :states cursor $ assoc state :query (event-value e)
+                      .set! state-slot
+                        assoc state :query $ event-value e
+                        , d!
                 div
                   {} (:class-name css/expand)
                     :style $ {} (:overflow-y :auto) (:max-height |40%)
@@ -320,7 +312,7 @@
                                   Fn types/Op (-> Unit) (:features :io :state)
                                   -> Unit
                                   :features :io :state
-                                d! $ app.types/Op :states cursor $ assoc state :selected name
+                                .set! state-slot (assoc state :selected name) d!
                               :style $ if (= name selected)
                                 {} $ :background-color $ hsl 0 0 94
                                 {}
@@ -378,7 +370,7 @@
                                   (:ok ir)
                                     d! $ app.types/Op :ir-data ir
                     div ({}) (<> "|Pick IR file")
-          :schema $ quote $ Fn respo.schema/States (Map types/IrValue types/IrValue) (-> respo.schema/Element) (:features :js-ffi)
+          :schema $ quote $ Fn respo.schema/States (Map types/IrValue types/IrValue) (-> respo.schema/Element) (:features :js-ffi :state)
         'comp-fn $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-fn (f)
             div
@@ -1000,6 +992,7 @@
           respo-ui.comp :refer $ comp-close
           app.types :as types
           js-ffi.contract :as contract
+          respo.hooks :refer $ bind-states-value-op use-state
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'dev? $ %{} 'CodeEntry
