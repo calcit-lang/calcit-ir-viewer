@@ -350,12 +350,20 @@
                         match
                           try-js $ let
                               event-host $ :original-event e
-                              target $ js-cast
-                                .unwrap $ js-nullish->option $ event-host :target
-                                , 'app.types/FileInputHost
-                              files-host $ .unwrap $ js-nullish->option (target :files)
-                              file-host $ .unwrap $ js-nullish->option (files-host .item 0)
-                            calcit.js/js-set target :value |
+                              target-raw $ match
+                                js-nullish->option $ event-host :target
+                                (:some t) t
+                                (:none) (raise "|Missing file input target")
+                              target $ js-cast target-raw 'app.types/FileInputHost
+                              files-host $ match
+                                js-nullish->option $ target :files
+                                (:some fs) fs
+                                (:none) (raise "|Missing file list on input target")
+                              file-host $ match
+                                js-nullish->option $ files-host .item 0
+                                (:some f) f
+                                (:none) (raise "|No file selected")
+                            calcit.js/set! target.:value |
                             contract/expect-string "|IR file text" $ calcit.js/js-await $ file-host .text
                           (:err message)
                             d! $ app.types/Op :import-failed message
@@ -1044,37 +1052,39 @@
         'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             println "|Running mode:" $ if config/dev? |dev |release
-            app.storage/load!
-              .unwrap $ get config/site :storage-key
-              fn () $ js-nullish->option $ .get-item (browser/window-local-storage)
-                .unwrap $ get config/site :storage-key
-              fn (restored)
-                match restored
-                  (:ok state)
-                    do
-                      match state
-                        (:some stored)
-                          dispatch! $ types/Op :hydrate-storage stored
-                        (:none) &unit
-                      reset! *storage-ready? true
-                  (:err message)
-                    do (reset! *storage-ready? false)
-                      show-hud! |error $ str "|Restore failed; automatic saving is paused to protect saved data. " message
-                      , &unit
-                render-app!
-                reset! *mounted? true
-                listen-devtools! |a on-control!
-                browser/set-before-unload! $ fn (event) (persist-storage!)
-                browser/set-interval! persist-storage! 60000
-                schedule-storage!
-                persist-storage!
-                println "|App started."
-                , &unit
+            let
+                storage-key $ .unwrap-or (get config/site :storage-key) |calcit-ir-viewer
+              app.storage/load! storage-key
+                fn () $ js-nullish->option $ .get-item (browser/window-local-storage) storage-key
+                fn (restored)
+                  match restored
+                    (:ok state)
+                      do
+                        match state
+                          (:some stored)
+                            dispatch! $ types/Op :hydrate-storage stored
+                          (:none) &unit
+                        reset! *storage-ready? true
+                    (:err message)
+                      do (reset! *storage-ready? false)
+                        show-hud! |error $ str "|Restore failed; automatic saving is paused to protect saved data. " message
+                        , &unit
+                  render-app!
+                  reset! *mounted? true
+                  listen-devtools! |a on-control!
+                  browser/set-before-unload! $ fn (event) (persist-storage!)
+                  browser/set-interval! persist-storage! 60000
+                  schedule-storage!
+                  persist-storage!
+                  println "|App started."
+                  , &unit
             , &unit
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'mount-target $ %{} 'CodeEntry
           :code $ quote $ defn mount-target ()
-            .unwrap $ respo.ffi.browser/query-selector |.app
+            match (respo.ffi.browser/query-selector |.app)
+              (:some el) el
+              (:none) (raise "|Missing .app mount target")
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
         'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control) (apply-op! control)
@@ -1112,7 +1122,7 @@
         'schedule-storage! $ %{} 'CodeEntry
           :code $ quote $ defn schedule-storage! ()
             when @*storage-ready? $ app.storage/queue-save!
-              .unwrap $ get config/site :storage-key
+              .unwrap-or (get config/site :storage-key) |calcit-ir-viewer
               :store @*reel
               fn (result)
                 match result
@@ -1381,46 +1391,60 @@
                 if
                   and (= enum-name |Bookmark) (= tag-name |bookmark)
                     = (.len items) 2
-                  match
-                    .unwrap $ .get items 0
-                    (:str ns)
-                      match
-                        .unwrap $ .get items 1
-                        (:str def-name)
-                          Some $ Bookmark :bookmark ns def-name
+                  match (.get items 0)
+                    (:some item0)
+                      match item0
+                        (:str ns)
+                          match (.get items 1)
+                            (:some item1)
+                              match item1
+                                (:str def-name)
+                                  Some $ Bookmark :bookmark ns def-name
+                                _ None
+                            (:none) None
                         _ None
-                    _ None
+                    (:none) None
                   , None
               (:tuple items)
                 if
                   = (.len items) 3
-                  match
-                    .unwrap $ .get items 0
-                    (:tag tag-name)
-                      if (= tag-name |bookmark)
-                        match
-                          .unwrap $ .get items 1
-                          (:str ns)
-                            match
-                              .unwrap $ .get items 2
-                              (:str def-name)
-                                Some $ Bookmark :bookmark ns def-name
-                              _ None
-                          _ None
-                        , None
-                    (:sym sym-name)
-                      if (= sym-name |bookmark)
-                        match
-                          .unwrap $ .get items 1
-                          (:str ns)
-                            match
-                              .unwrap $ .get items 2
-                              (:str def-name)
-                                Some $ Bookmark :bookmark ns def-name
-                              _ None
-                          _ None
-                        , None
-                    _ None
+                  match (.get items 0)
+                    (:some item0)
+                      match item0
+                        (:tag tag-name)
+                          if (= tag-name |bookmark)
+                            match (.get items 1)
+                              (:some item1)
+                                match item1
+                                  (:str ns)
+                                    match (.get items 2)
+                                      (:some item2)
+                                        match item2
+                                          (:str def-name)
+                                            Some $ Bookmark :bookmark ns def-name
+                                          _ None
+                                      (:none) None
+                                  _ None
+                              (:none) None
+                            , None
+                        (:sym sym-name)
+                          if (= sym-name |bookmark)
+                            match (.get items 1)
+                              (:some item1)
+                                match item1
+                                  (:str ns)
+                                    match (.get items 2)
+                                      (:some item2)
+                                        match item2
+                                          (:str def-name)
+                                            Some $ Bookmark :bookmark ns def-name
+                                          _ None
+                                      (:none) None
+                                  _ None
+                              (:none) None
+                            , None
+                        _ None
+                    (:none) None
                   , None
               _ None
           :schema $ quote $ Fn RawEdn
@@ -1477,12 +1501,17 @@
                                     not $ edn-comment? item
                               if
                                 = (.len body) 1
-                                decode-edn-node $ .unwrap $ .get body 0
+                                match (.get body 0)
+                                  (:some expr) (decode-edn-node expr)
+                                  (:none) (Result :err "|do expects 1 expression")
                                 Result :err "|do expects 1 expression"
                           (= op |quote)
                             if
                               = (.len xs) 2
-                              Result :ok $ RawEdn :quote $ .unwrap (.get xs 1)
+                              match (.get xs 1)
+                                (:some arg)
+                                  Result :ok $ RawEdn :quote arg
+                                (:none) (Result :err "|quote expects 1 argument")
                               Result :err "|quote expects 1 argument"
                           (= op |[])
                             match
@@ -1505,15 +1534,17 @@
                           (= op |%{})
                             if
                               >= (.len xs) 2
-                              match
-                                edn-name-text $ .unwrap $ .get xs 1
-                                (:err msg) (Result :err msg)
-                                (:ok rec-name)
-                                  match
-                                    decode-edn-pairs $ .slice xs 2
-                                    (:ok out)
-                                      Result :ok $ RawEdn :record rec-name out
+                              match (.get xs 1)
+                                (:none) (Result :err "|%{} expects record name")
+                                (:some name-node)
+                                  match (edn-name-text name-node)
                                     (:err msg) (Result :err msg)
+                                    (:ok rec-name)
+                                      match
+                                        decode-edn-pairs $ .slice xs 2
+                                        (:ok out)
+                                          Result :ok $ RawEdn :record rec-name out
+                                        (:err msg) (Result :err msg)
                               Result :err "|%{} expects record name"
                           (= op |::)
                             match
@@ -1524,19 +1555,23 @@
                           (= op |%::)
                             if
                               >= (.len xs) 3
-                              match
-                                edn-name-text $ .unwrap $ .get xs 1
-                                (:err msg) (Result :err msg)
-                                (:ok enum-name)
-                                  match
-                                    edn-name-text $ .unwrap $ .get xs 2
+                              match (.get xs 1)
+                                (:none) (Result :err "|%:: expects enum name and variant")
+                                (:some enum-node)
+                                  match (edn-name-text enum-node)
                                     (:err msg) (Result :err msg)
-                                    (:ok tag-name)
-                                      match
-                                        decode-edn-list $ .slice xs 3
-                                        (:ok out)
-                                          Result :ok $ RawEdn :enum enum-name tag-name out
-                                        (:err msg) (Result :err msg)
+                                    (:ok enum-name)
+                                      match (.get xs 2)
+                                        (:none) (Result :err "|%:: expects enum name and variant")
+                                        (:some tag-node)
+                                          match (edn-name-text tag-node)
+                                            (:err msg) (Result :err msg)
+                                            (:ok tag-name)
+                                              match
+                                                decode-edn-list $ .slice xs 3
+                                                (:ok out)
+                                                  Result :ok $ RawEdn :enum enum-name tag-name out
+                                                (:err msg) (Result :err msg)
                               Result :err "|%:: expects enum name and variant"
                           (= op |buf)
                             Result :ok $ RawEdn :list $ []
@@ -1557,15 +1592,19 @@
                         (List pair)
                           if
                             = (.len pair) 2
-                            match
-                              decode-edn-node $ .unwrap $ .get pair 0
-                              (:err msg) (Result :err msg)
-                              (:ok k)
-                                match
-                                  decode-edn-node $ .unwrap $ .get pair 1
+                            match (.get pair 0)
+                              (:none) (Result :err "|Expected 2-element map entry pair")
+                              (:some k-node)
+                                match (decode-edn-node k-node)
                                   (:err msg) (Result :err msg)
-                                  (:ok v)
-                                    Result :ok $ .append out $ EdnEntry :key k :val v
+                                  (:ok k)
+                                    match (.get pair 1)
+                                      (:none) (Result :err "|Expected 2-element map entry pair")
+                                      (:some v-node)
+                                        match (decode-edn-node v-node)
+                                          (:err msg) (Result :err msg)
+                                          (:ok v)
+                                            Result :ok $ .append out $ EdnEntry :key k :val v
                             Result :err "|Expected 2-element map entry pair"
           :schema $ quote $ Fn (List CirruNode)
             -> $ Result (List EdnEntry) String
@@ -1580,25 +1619,27 @@
                         = (.len items) 0
                       Some None
                     (and (= tag-name |some) (= (.len items) 1))
-                      match
-                        .unwrap $ .get items 0
-                        (:map entries)
-                          let
-                              init $ Some $ assert-type ({}) (Map Tag IrValue)
-                            match
-                              foldl entries init $ fn (acc entry)
-                                match acc
+                      match (.get items 0)
+                        (:none) None
+                        (:some item0)
+                          match item0
+                            (:map entries)
+                              let
+                                  init $ Some $ assert-type ({}) (Map Tag IrValue)
+                                match
+                                  foldl entries init $ fn (acc entry)
+                                    match acc
+                                      (:none) None
+                                      (:some out)
+                                        match (:key entry)
+                                          (:tag k)
+                                            Some $ assoc out (to-tag k)
+                                              raw-edn->ir-value $ :val entry
+                                          _ None
+                                  (:some m)
+                                    Some $ Some m
                                   (:none) None
-                                  (:some out)
-                                    match (:key entry)
-                                      (:tag k)
-                                        Some $ assoc out (to-tag k)
-                                          raw-edn->ir-value $ :val entry
-                                      _ None
-                              (:some m)
-                                Some $ Some m
-                              (:none) None
-                        _ None
+                            _ None
                     true None
                   , None
               (:map entries)
@@ -1631,15 +1672,16 @@
                         = (.len items) 0
                       Some None
                     (and (= tag-name |some) (= (.len items) 1))
-                      match
-                        .unwrap $ .get items 0
-                        (:map _)
-                          match
-                            raw-edn->ir-value $ .unwrap $ .get items 0
-                            (Map m)
-                              Some $ Some m
+                      match (.get items 0)
+                        (:none) None
+                        (:some item0)
+                          match item0
+                            (:map _)
+                              match (raw-edn->ir-value item0)
+                                (Map m)
+                                  Some $ Some m
+                                _ None
                             _ None
-                        _ None
                     true None
                   , None
               (:map _)
@@ -1820,7 +1862,9 @@
                       not $ edn-comment? node
                   if
                     = (.len forms) 1
-                    decode-edn-node $ .unwrap $ .get forms 0
+                    match (.get forms 0)
+                      (:some form0) (decode-edn-node form0)
+                      (:none) (Result :err "|Expected single Cirru EDN expression")
                     Result :err "|Expected single Cirru EDN expression"
           :schema $ quote $ Fn String
             -> $ Result RawEdn String
@@ -1887,7 +1931,10 @@
                         = (.len items) 0
                       , None
                     (and (= tag-name |some) (= (.len items) 1))
-                      Some $ raw-edn->ir-value $ .unwrap (.get items 0)
+                      match (.get items 0)
+                        (:some item0)
+                          Some $ raw-edn->ir-value item0
+                        (:none) None
                     true $ map items raw-edn->ir-value
                   .prepend (map items raw-edn->ir-value) (to-tag tag-name)
               (:quote node)
@@ -1949,11 +1996,13 @@
                         = (.len items) 0
                       Some None
                     (and (= tag-name |some) (= (.len items) 1))
-                      match
-                        raw-edn->state-value $ .unwrap $ .get items 0
-                        (:some inner)
-                          Some $ Some inner
+                      match (.get items 0)
                         (:none) None
+                        (:some item0)
+                          match (raw-edn->state-value item0)
+                            (:some inner)
+                              Some $ Some inner
+                            (:none) None
                     true None
                   , None
               _ None
