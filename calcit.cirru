@@ -148,7 +148,7 @@
               _ $ respo.schema/RenderNode :element $ pre
                 {} $ :class-name css-code-default
                 <> $ to-lispy-string expr
-          :schema $ quote $ Fn types/IrValue Bool (-> respo.schema/RenderNode)
+          :schema $ quote $ Fn types/IrValue Bool (-> respo.schema/RenderNode) (:features :io :state)
         'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
@@ -261,7 +261,7 @@
                               :features :io :state
                             d! $ app.types/Op :new-bookmark $ app.types/Bookmark :bookmark ns name
                         <> name
-          :schema $ quote $ Fn String (Map types/IrValue types/IrValue) String (-> respo.schema/Component)
+          :schema $ quote $ Fn String (Map types/IrValue types/IrValue) String (-> respo.schema/Component) (:features :io :state)
         'comp-file-entry $ %{} 'CodeEntry
           :code $ quote $ defn comp-file-entry (states files)
             let
@@ -378,7 +378,7 @@
                                   (:ok ir)
                                     d! $ app.types/Op :ir-data ir
                     div ({}) (<> "|Pick IR file")
-          :schema $ quote $ Fn respo.schema/States (Map types/IrValue types/IrValue) (-> respo.schema/Element) (:features :js-ffi :state)
+          :schema $ quote $ Fn respo.schema/States (Map types/IrValue types/IrValue) (-> respo.schema/Element) (:features :io :js-ffi :state)
         'comp-fn $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-fn (f)
             div
@@ -401,7 +401,7 @@
                 comp-code
                   .unwrap-or (get f :code) (assert-type None types/IrValue)
                   , false
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component) (:features :io :state)
         'comp-import $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-import (expr)
             div
@@ -464,7 +464,7 @@
                       str |type: $ format-type-display $ format-type-info t |
                       , style-tiny-hint
                 (:none) None
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component) (:features :io :state)
         'comp-ir-kind $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-ir-kind (expr kind)
             div
@@ -478,7 +478,7 @@
                   d! $ app.types/Op :preview expr
               <> (str "|ir " kind) style-tiny-hint
               <> (to-lispy-string expr) css-code-default
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) Tag (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) Tag (-> respo.schema/Component) (:features :io :state)
         'comp-local $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-local (expr)
             div
@@ -500,7 +500,7 @@
                     t $ .unwrap-or (get expr :type-info) (assert-type |unknown types/IrValue)
                   format-type-display $ format-type-info t |
                 , style-tiny-hint
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component) (:features :io :state)
         'comp-macro $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-macro (f)
             div
@@ -523,7 +523,7 @@
                 comp-code
                   .unwrap-or (get f :code) (assert-type None types/IrValue)
                   , false
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component) (:features :io :state)
         'comp-method $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-method (expr)
             div
@@ -545,7 +545,7 @@
                   .map (get expr :behavior) str
                   , |
                 , style-tiny-hint
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component) (:features :io :state)
         'comp-preview $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-preview (data)
             match data
@@ -566,6 +566,7 @@
           :schema $ quote $ Fn
             Option $ Map types/IrValue types/IrValue
             -> respo.schema/Component
+            :features :io :state
         'comp-proc $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-proc (expr)
             div
@@ -597,7 +598,7 @@
                       (:none) |
                   , style-tiny-hint
                 <> |
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component) (:features :io :state)
         'comp-raw-code $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-raw-code (label)
             div
@@ -605,7 +606,7 @@
                 :style $ {} (:display :inline-flex) (:line-height |1.2)
               <> label
               <> "|js raw" style-tiny-hint
-          :schema $ quote $ Fn String (-> respo.schema/Component)
+          :schema $ quote $ Fn String (-> respo.schema/Component) (:features :io :state)
         'comp-registered $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-registered (expr)
             div
@@ -622,7 +623,7 @@
                 <> $ .unwrap-or
                   .map (get expr :alias) str
                   , |
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component) (:features :io :state)
         'comp-symbol $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-symbol (expr)
             div
@@ -644,7 +645,7 @@
                     .map (get expr :ns) str
                     , |
                   , css-code-symbol-ns
-          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component)
+          :schema $ quote $ Fn (Map types/IrValue types/IrValue) (-> respo.schema/Component) (:features :io :state)
         'comp-syntax $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-syntax (label)
             div
@@ -652,7 +653,7 @@
                 :style $ {} (:display :inline-flex) (:line-height |1.2)
               <> label css-code-syntax
               <> |syntax style-tiny-hint
-          :schema $ quote $ Fn String (-> respo.schema/Component)
+          :schema $ quote $ Fn String (-> respo.schema/Component) (:features :io :state)
         'css-code-default $ %{} 'CodeEntry
           :code $ quote $ defstyle css-code-default
             {} $ |$0 $ {}
